@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a3d62">
+<title>Ordini Smavit · Rigel Enterprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --primary: #0a3d62; --primary-light: #1e5a8a; --accent: #00b4d8;
+    --bg: #f5f7fa; --card: #ffffff; --text: #1a2332; --text-soft: #5a6b7d;
+    --border: #e1e8f0; --success: #06a77d; --warning: #f4a261; --danger: #e63946;
+    --shadow: 0 2px 12px rgba(10, 61, 98, 0.08);
+    --shadow-lg: 0 8px 32px rgba(10, 61, 98, 0.12);
+  }
+  body { font-family: 'Manrope', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; font-size: 15px; line-height: 1.5; }
+  header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 18px 20px 22px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-lg); }
+  .brand { display: flex; align-items: center; justify-content: space-between; }
+  .brand-logo { font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .brand-logo span { color: var(--accent); }
+  .brand-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .header-action { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: white; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .section { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+  .section-num { background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  input, select, textarea { width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 16px; font-family: inherit; background: white; color: var(--text); transition: border-color 0.15s, box-shadow 0.15s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.12); }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .discount-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .discount-row input { text-align: center; padding: 12px 6px; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .discount-row input:first-child { background: #f0f6fb; border-color: var(--primary-light); }
+  .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 4px; border-radius: 12px; }
+  .toggle-btn { padding: 12px; border: none; background: transparent; border-radius: 9px; font-family: inherit; font-weight: 600; font-size: 14px; color: var(--text-soft); cursor: pointer; transition: all 0.2s; }
+  .toggle-btn.active { background: var(--primary); color: white; box-shadow: var(--shadow); }
+  .price-summary { background: linear-gradient(135deg, #f0f6fb 0%, #e6eff7 100%); border-radius: 12px; padding: 16px; margin-top: 14px; border: 1px solid #d1e0ec; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
+  .price-row .label-soft { color: var(--text-soft); }
+  .price-row .val { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .price-row.total { border-top: 1.5px solid #c8d8e6; margin-top: 8px; padding-top: 12px; font-weight: 700; font-size: 17px; color: var(--primary); }
+  .price-row.total .val { font-size: 20px; }
+  .grand-total { background: var(--primary); color: white; border-radius: 12px; padding: 14px 16px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .grand-total .lbl { font-size: 12px; text-transform: uppercase; opacity: 0.8; letter-spacing: 1px; }
+  .grand-total .amt { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; }
+  .trasporto-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .trasporto-row input { width: 90px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #c5d0db; border-radius: 26px; transition: 0.2s; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  input:checked + .slider { background: var(--success); }
+  input:checked + .slider:before { transform: translateX(22px); }
+  .item-list { margin-bottom: 14px; }
+  .item-card { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; position: relative; }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .item-title { font-weight: 700; color: var(--primary); font-size: 15px; }
+  .item-code { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-soft); }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-soft); margin-bottom: 4px; }
+  .item-meta span { background: var(--bg); padding: 3px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; }
+  .item-price { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .item-net { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--success); font-size: 16px; }
+  .item-remove { position: absolute; top: 10px; right: 10px; background: transparent; border: none; color: var(--danger); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  .add-row { display: grid; grid-template-columns: 1fr 64px; gap: 8px; }
+  .add-btn { width: 100%; padding: 14px; background: white; border: 2px dashed var(--accent); border-radius: 12px; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+  .add-btn:hover { background: #f0f9fc; }
+  .voice-btn { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); border: none; border-radius: 12px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; position: relative; }
+  .voice-btn:active { transform: scale(0.95); }
+  .voice-btn svg { width: 26px; height: 26px; }
+  .voice-btn.listening { background: var(--danger); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.5); } 50% { box-shadow: 0 0 0 12px rgba(230, 57, 70, 0); } }
+  .actions { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 50; }
+  .review-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; color: white; background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); transition: transform 0.1s; }
+  .review-btn:active { transform: scale(0.98); }
+  .review-btn svg { width: 22px; height: 22px; }
+  .review-btn.disabled { opacity: 0.4; pointer-events: none; background: var(--text-soft); }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,30,50,0.6); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.active { display: flex; }
+.modal { background: white; width: 100%; max-width: 720px; border-radius: 24px 24px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; animation: slideUp 0.25s ease-out; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; background: var(–border); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { font-weight: 800; font-size: 20px; color: var(–primary); margin-bottom: 16px; }
+.modal-search { display: grid; grid-template-columns: 1fr 50px; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; background: white; padding-bottom: 8px; z-index: 10; }
+.modal-search input { padding: 12px 14px; font-family: ‘JetBrains Mono’, monospace; }
+.voice-btn-modal { background: linear-gradient(135deg, var(–primary) 0%, var(–accent) 100%); border: none; border-radius: 10px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.voice-btn-modal.listening { background: var(–danger); animation: pulse 1.2s infinite; }
+.voice-btn-modal svg { width: 22px; height: 22px; }
+.voice-status { text-align: center; padding: 10px; font-size: 13px; color: var(–text-soft); font-style: italic; margin-bottom: 12px; background: #fef9e7; border-radius: 8px; display: none; }
+.voice-status.show { display: block; }
+.voice-status.error { background: #fde8ea; color: var(–danger); }
+.voice-status.success { background: #e6f7f1; color: var(–success); }
+.model-list { display: flex; flex-direction: column; gap: 8px; }
+.model-card { border: 1.5px solid var(–border); border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.15s; background: white; }
+.model-card:active { transform: scale(0.98); }
+.model-card.selected { border-color: var(–accent); background: #f0f9fc; }
+.model-card-name { font-weight: 700; color: var(–primary); }
+.model-card-desc { font-size: 12px; color: var(–text-soft); margin-top: 2px; }
+.model-card-price { font-family: ‘JetBrains Mono’, monospace; font-weight: 700; color: var(–success); float: right; }
+.family-section { margin-bottom: 18px; }
+.family-title { font-size: 11px; font-weight: 700; color: var(–accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; padding-left: 4px; }
+.empty { text-align: center; padding: 24px; color: var(–text-soft); font-size: 14px; background: var(–bg); border-radius: 12px; }
+.empty-icon { font-size: 40px; margin-bottom: 8px; opacity: 0.4; }
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(–success); color: white; padding: 12px 20px; border-radius: 30px; font-weight: 600; font-size: 14px; box-shadow: var(–shadow-lg); z-index: 1000; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 90%; text-align: center; }
+.toast.show { opacity: 1; }
+.toast.error { background: var(–danger); }
+.voice-hint { font-size: 11px; color: var(–text-soft); margin-top: 6px; text-align: center; font-style: italic; }
+
+/* PREVIEW MODAL — full screen */
+.preview-overlay {
+position: fixed; inset: 0;
+background: #2c3e50;
+z-index: 500;
+display: none;
+flex-direction: column;
+}
+.preview-overlay.active { display: flex; }
+.preview-header {
+background: var(–primary);
+color: white;
+padding: 14px 16px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+box-shadow: var(–shadow-lg);
+flex-shrink: 0;
+}
+.preview-title {
+font-weight: 700;
+font-size: 15px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.preview-title svg { width: 20px; height: 20px; }
+.preview-close {
+background: rgba(255,255,255,0.15);
+border: none;
+color: white;
+width: 36px; height: 36px;
+border-radius: 50%;
+font-size: 20px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.preview-iframe-wrap {
+flex: 1;
+position: relative;
+background: #4a5568;
+overflow: hidden;
+}
+.preview-iframe {
+width: 100%;
+height: 100%;
+border: none;
+background: white;
+}
+.preview-loading {
+position: absolute;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+flex-direction: column;
+gap: 12px;
+}
+.spinner {
+width: 40px; height: 40px;
+border: 3px solid rgba(255,255,255,0.2);
+border-top-color: var(–accent);
+border-radius: 50%;
+animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.preview-actions {
+background: white;
+padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+flex-shrink: 0;
+box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+}
+.preview-btn {
+padding: 12px 4px;
+border: none;
+border-radius: 12px;
+font-family: inherit;
+font-weight: 700;
+font-size: 11px;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+color: white;
+transition: transform 0.1s;
+line-height: 1.1;
+}
+.preview-btn:active { transform: scale(0.95); }
+.preview-btn svg { width: 22px; height: 22px; }
+.preview-btn.email { background: var(–primary); }
+.preview-btn.whatsapp { background: #25D366; }
+.preview-btn.download { background: var(–danger); }
+.preview-btn.edit { background: var(–warning); }
+
+.mobile-pdf-fallback {
+padding: 24px;
+color: white;
+text-align: center;
+height: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 16px;
+}
+.mobile-pdf-fallback .icon-big {
+width: 80px; height: 80px;
+background: rgba(255,255,255,0.1);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.mobile-pdf-fallback .icon-big svg { width: 40px; height: 40px; }
+
+@media (min-width: 720px) { .container { padding: 24px; } header { padding: 24px; } }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="brand-logo">sma<span>vit</span> · ordini</div>
+      <div class="brand-sub">Rigel Enterprise S.r.l.</div>
+    </div>
+    <button class="header-action" onclick="resetOrder()">Nuovo</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">1</span> Cliente & Agente</div>
+    <div class="field">
+      <label>Nome cliente o codice</label>
+      <input type="text" id="cliente" placeholder="es. Mario Rossi S.r.l. — oppure C00123" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Nome agente di vendita</label>
+      <input type="text" id="agente" placeholder="Nome dell'agente" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Email agente (mittente)</label>
+      <input type="email" id="agenteEmail" placeholder="agente@esempio.com" autocomplete="off" inputmode="email">
+      <div style="font-size:11px;color:var(--text-soft);margin-top:6px;">📧 L'ordine sarà inviato a gabriele.cioccolo@rigel-enterprise.com</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">2</span> Articoli</div>
+    <div id="itemList" class="item-list"></div>
+    <div class="add-row">
+      <button class="add-btn" onclick="openModelPicker()">＋ Aggiungi articolo</button>
+      <button class="voice-btn" id="voiceMain" onclick="startVoiceQuick()" title="Aggiungi con voce">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+    </div>
+    <div class="voice-hint">🎤 Tocca il microfono e di' il codice (es. "esse vu kappa trenta") o il modello</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">3</span> Consegna & Trasporto</div>
+    <div class="field">
+      <label>Deposito di prelievo</label>
+      <div class="toggle-group">
+        <button class="toggle-btn active" onclick="setDeposito('Campania', this)">Campania</button>
+        <button class="toggle-btn" onclick="setDeposito('Sicilia', this)">Sicilia</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Data di consegna desiderata</label>
+      <input type="date" id="dataConsegna">
+    </div>
+    <div class="field">
+      <label>Addebito trasporto</label>
+      <div class="trasporto-row">
+        <label class="switch" style="margin:0;">
+          <input type="checkbox" id="trasportoAttivo" checked onchange="toggleTrasporto()">
+          <span class="slider"></span>
+        </label>
+        <input type="number" id="trasportoPct" value="2" min="0" max="100" step="0.1" oninput="renderItems()">
+      </div>
+      <div style="font-size:11px;color:var(--text-soft);margin-top:6px;">% sull'imponibile · default 2%</div>
+    </div>
+    <div class="field">
+      <label>Note (opzionale)</label>
+      <textarea id="note" rows="2" placeholder="Note aggiuntive per l'ordine..."></textarea>
+    </div>
+  </div>
+
+  <div class="section" id="totaleSection" style="display:none;">
+    <div class="section-title"><span class="section-num">4</span> Totale ordine</div>
+    <div class="price-summary">
+      <div class="price-row">
+        <span class="label-soft">N° articoli</span>
+        <span class="val" id="totQta">0</span>
+      </div>
+      <div class="price-row">
+        <span class="label-soft">Imponibile</span>
+        <span class="val" id="totImp">€ 0,00</span>
+      </div>
+      <div class="price-row" id="rowTrasporto">
+        <span class="label-soft">Trasporto (<span id="trasportoLabel">2%</span>)</span>
+        <span class="val" id="totTrasporto">€ 0,00</span>
+      </div>
+    </div>
+    <div class="grand-total">
+      <span class="lbl">Totale netto</span>
+      <span class="amt" id="grandTotal">€ 0,00</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Single big "Review & Send" button -->
+
+<div class="actions">
+  <button class="review-btn disabled" id="btnReview" onclick="openPreview()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+    </svg>
+    Anteprima e Invia Ordine
+  </button>
+</div>
+
+<!-- Model picker modal -->
+
+<div class="modal-overlay" id="modelPicker">
+  <div class="modal" id="modalContent"><div class="modal-handle"></div></div>
+</div>
+
+<!-- PDF Preview overlay -->
+
+<div class="preview-overlay" id="previewOverlay">
+  <div class="preview-header">
+    <div class="preview-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Anteprima Ordine
+    </div>
+    <button class="preview-close" onclick="closePreview()" title="Chiudi">✕</button>
+  </div>
+  <div class="preview-iframe-wrap">
+    <div class="preview-loading" id="previewLoading">
+      <div class="spinner"></div>
+      <div>Generazione PDF...</div>
+    </div>
+    <iframe id="previewFrame" class="preview-iframe" style="display:none;"></iframe>
+  </div>
+  <div class="preview-actions">
+    <button class="preview-btn email" onclick="sendEmail()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Invia Email
+    </button>
+    <button class="preview-btn whatsapp" onclick="sendWhatsApp()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.297-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+      WhatsApp
+    </button>
+    <button class="preview-btn download" onclick="downloadPDF()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Scarica PDF
+    </button>
+    <button class="preview-btn edit" onclick="closePreview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Modifica
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Ordine pronto</div>
+
+<script>
+const LISTINO = [
+  { fam: "JONIO", code: "SVK10", desc: "Jonio 10L Sopralavello", litri: 10, kw: 1.5, pedana: 42, gar: 2, prezzo: 115.00 },
+  { fam: "JONIO", code: "SVK10U", desc: "Jonio 10L Sottolavello", litri: 10, kw: 1.5, pedana: 42, gar: 2, prezzo: 120.00 },
+  { fam: "JONIO", code: "SVK15", desc: "Jonio 15L Sopralavello", litri: 15, kw: 1.5, pedana: 36, gar: 2, prezzo: 125.00 },
+  { fam: "JONIO", code: "SVK15U", desc: "Jonio 15L Sottolavello", litri: 15, kw: 1.5, pedana: 36, gar: 2, prezzo: 130.00 },
+  { fam: "JONIO", code: "SVK30", desc: "Jonio 30L Sopralavello", litri: 30, kw: 1.5, pedana: 30, gar: 2, prezzo: 150.00 },
+  { fam: "ADRIATICO", code: "SVB30E", desc: "Adriatico 30L Verticale", litri: 30, kw: 1.5, pedana: 24, gar: 2, prezzo: 140.00 },
+  { fam: "ADRIATICO", code: "SVB50E", desc: "Adriatico 50L Verticale", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 163.00 },
+  { fam: "ADRIATICO", code: "SVB80E", desc: "Adriatico 80L Verticale", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 168.00 },
+  { fam: "ADRIATICO", code: "SVB100E", desc: "Adriatico 100L Verticale", litri: 100, kw: 2.0, pedana: 12, gar: 2, prezzo: 215.00 },
+  { fam: "ADRIATICO", code: "SHB50E", desc: "Adriatico 50L Orizzontale", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 195.00 },
+  { fam: "ADRIATICO", code: "SHB50SXE", desc: "Adriatico 50L Orizzontale SX", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 200.00 },
+  { fam: "ADRIATICO", code: "SHB80E", desc: "Adriatico 80L Orizzontale", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 210.00 },
+  { fam: "ADRIATICO", code: "SHB80SXE", desc: "Adriatico 80L Orizzontale SX", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 215.00 },
+  { fam: "MEDITERRANEO", code: "SVA50", desc: "Mediterraneo 50L Verticale", litri: 50, kw: 1.5, pedana: 12, gar: 3, prezzo: 165.00 },
+  { fam: "MEDITERRANEO", code: "SVA80", desc: "Mediterraneo 80L Verticale", litri: 80, kw: 1.5, pedana: 10, gar: 3, prezzo: 174.00 },
+  { fam: "MEDITERRANEO", code: "SVA100", desc: "Mediterraneo 100L Verticale", litri: 100, kw: 2.0, pedana: 8, gar: 3, prezzo: 224.00 },
+  { fam: "MEDITERRANEO PLUS", code: "SVA50-PLUS", desc: "Mediterraneo Plus 50L Verticale", litri: 50, kw: 1.5, pedana: 12, gar: 5, prezzo: 182.00 },
+  { fam: "MEDITERRANEO PLUS", code: "SVA80-PLUS", desc: "Mediterraneo Plus 80L Verticale", litri: 80, kw: 1.5, pedana: 10, gar: 5, prezzo: 188.00 },
+  { fam: "MEDITERRANEO PLUS", code: "SVA100-PLUS", desc: "Mediterraneo Plus 100L Verticale", litri: 100, kw: 2.0, pedana: 8, gar: 5, prezzo: 234.00 },
+  { fam: "MEDITERRANEO PRO", code: "SVA50-PRO", desc: "Mediterraneo Pro 50L Vert. Digital", litri: 50, kw: 1.5, pedana: 12, gar: 5, prezzo: 196.00 },
+  { fam: "MEDITERRANEO PRO", code: "SVA80-PRO", desc: "Mediterraneo Pro 80L Vert. Digital", litri: 80, kw: 1.5, pedana: 10, gar: 5, prezzo: 201.00 },
+  { fam: "MEDITERRANEO PRO", code: "SVA100-PRO", desc: "Mediterraneo Pro 100L Vert. Digital", litri: 100, kw: 2.0, pedana: 8, gar: 5, prezzo: 248.00 },
+  { fam: "EVERFLOW", code: "EFW30", desc: "Everflow 30L (1.2+0.8 kW)", litri: 30, kw: 2.0, pedana: 16, gar: 2, prezzo: 260.00 },
+  { fam: "EVERFLOW", code: "EFW50", desc: "Everflow 50L (1.2+0.8 kW)", litri: 50, kw: 2.0, pedana: 12, gar: 2, prezzo: 290.00 },
+  { fam: "EVERFLOW", code: "EFW80", desc: "Everflow 80L (1.2+0.8 kW)", litri: 80, kw: 2.0, pedana: 10, gar: 2, prezzo: 316.00 },
+  { fam: "TIRRENO SFV", code: "SFV30", desc: "Tirreno SFV30 30L Verticale", litri: 30, kw: 1.2, pedana: 24, gar: 2, prezzo: 154.00 },
+  { fam: "TIRRENO SFV", code: "SFV50", desc: "Tirreno SFV50 50L Verticale", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 174.00 },
+  { fam: "TIRRENO SFV", code: "SFV80", desc: "Tirreno SFV80 80L Verticale", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 179.00 },
+  { fam: "TIRRENO SFV", code: "SFV100", desc: "Tirreno SFV100 100L Verticale", litri: 100, kw: 2.0, pedana: 12, gar: 2, prezzo: 224.00 },
+  { fam: "TIRRENO SFH", code: "SFH50", desc: "Tirreno SFH50 50L Orizzontale", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 187.00 },
+  { fam: "TIRRENO SFH", code: "SFH50SX", desc: "Tirreno SFH50SX 50L Orizz. SX", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 197.00 },
+  { fam: "TIRRENO SFH", code: "SFH80", desc: "Tirreno SFH80 80L Orizzontale", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 201.00 },
+  { fam: "TIRRENO SFH", code: "SFH80SX", desc: "Tirreno SFH80SX 80L Orizz. SX", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 211.00 },
+  { fam: "TIRRENO SEV", code: "SEV30", desc: "Tirreno SEV30 30L Vert. Ghiera", litri: 30, kw: 1.2, pedana: 24, gar: 2, prezzo: 138.00 },
+  { fam: "TIRRENO SEV", code: "SEV50", desc: "Tirreno SEV50 50L Vert. Ghiera", litri: 50, kw: 1.5, pedana: 18, gar: 2, prezzo: 155.00 },
+  { fam: "TIRRENO SEV", code: "SEV80", desc: "Tirreno SEV80 80L Vert. Ghiera", litri: 80, kw: 1.5, pedana: 15, gar: 2, prezzo: 161.00 },
+  { fam: "TIRRENO SEV", code: "SEV100", desc: "Tirreno SEV100 100L Vert. Ghiera", litri: 100, kw: 2.0, pedana: 12, gar: 2, prezzo: 215.00 },
+];
+
+const DESTINATARIO_FISSO = "gabriele.cioccolo@rigel-enterprise.com";
+
+let order = { cliente: "", agente: "", agenteEmail: "", deposito: "Campania", dataConsegna: "", note: "", items: [], trasportoAttivo: true, trasportoPct: 2 };
+let editingItemIndex = -1;
+let currentPdfBlob = null;
+let currentPdfFilename = "";
+let currentOrderNum = "";
+
+const fmtEur = n => "€ " + n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = d => { if (!d) return "—"; const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+
+function calcNetUnit(prezzo, sconti) {
+  let p = prezzo;
+  sconti.forEach(s => { const v = parseFloat(s) || 0; p = p * (1 - v / 100); });
+  return p;
+}
+function calcOrderTotals() {
+  const imp = order.items.reduce((s, it) => s + it.totale, 0);
+  const trasporto = order.trasportoAttivo ? imp * (parseFloat(order.trasportoPct) || 0) / 100 : 0;
+  return { imp, trasporto, totale: imp + trasporto, qta: order.items.reduce((s, it) => s + it.qta, 0) };
+}
+function showToast(msg, isError = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("error", isError);
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+// VOICE
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voiceSupported = !!SpeechRecognition;
+let recognition = null;
+if (voiceSupported) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'it-IT';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 5;
+}
+
+const ALFABETO_IT = {'a':'A','bi':'B','b':'B','ci':'C','c':'C','di':'D','d':'D','e':'E','effe':'F','f':'F','gi':'G','g':'G','acca':'H','h':'H','i':'I','kappa':'K','k':'K','cappa':'K','elle':'L','l':'L','emme':'M','m':'M','enne':'N','n':'N','o':'O','pi':'P','p':'P','cu':'Q','q':'Q','erre':'R','r':'R','esse':'S','s':'S','ti':'T','t':'T','u':'U','vi':'V','v':'V','vu':'V','doppia':'W','doppiavu':'W','ics':'X','x':'X','ipsilon':'Y','y':'Y','zeta':'Z','z':'Z'};
+const NUMERI_IT = {'zero':'0','uno':'1','due':'2','tre':'3','quattro':'4','cinque':'5','sei':'6','sette':'7','otto':'8','nove':'9','dieci':'10','undici':'11','dodici':'12','tredici':'13','quattordici':'14','quindici':'15','sedici':'16','diciassette':'17','diciotto':'18','diciannove':'19','venti':'20','trenta':'30','quaranta':'40','cinquanta':'50','sessanta':'60','settanta':'70','ottanta':'80','novanta':'90','cento':'100'};
+
+function parseVoiceTranscript(transcript) {
+  let t = transcript.toLowerCase().trim().replace(/[.,;:!?]/g, '').replace(/\s+/g, ' ');
+  const upperFlat = t.toUpperCase().replace(/[\s\-]/g, '');
+  const directMatch = LISTINO.find(p => p.code.replace(/-/g, '') === upperFlat);
+  if (directMatch) return { product: directMatch };
+  const tokens = t.split(' ');
+  let reconstructed = ''; let foundLitri = null;
+  tokens.forEach(tok => {
+    if (ALFABETO_IT[tok] !== undefined) reconstructed += ALFABETO_IT[tok];
+    else if (NUMERI_IT[tok] !== undefined) { reconstructed += NUMERI_IT[tok]; const n = parseInt(NUMERI_IT[tok]); if ([10,15,30,50,80,100].includes(n)) foundLitri = n; }
+    else if (/^\d+$/.test(tok)) { reconstructed += tok; const n = parseInt(tok); if ([10,15,30,50,80,100].includes(n)) foundLitri = n; }
+  });
+  if (reconstructed) {
+    const m = LISTINO.find(p => p.code.replace(/-/g, '') === reconstructed);
+    if (m) return { product: m };
+  }
+  const families = {'jonio':'JONIO','ionio':'JONIO','adriatico':'ADRIATICO','mediterraneo plus':'MEDITERRANEO PLUS','mediterraneo più':'MEDITERRANEO PLUS','mediterraneo pro':'MEDITERRANEO PRO','mediterraneo':'MEDITERRANEO','everflow':'EVERFLOW','ever flow':'EVERFLOW','tirreno sfv':'TIRRENO SFV','tirreno sfh':'TIRRENO SFH','tirreno sev':'TIRRENO SEV','tirreno verticale':'TIRRENO SFV','tirreno orizzontale':'TIRRENO SFH','tirreno ghiera':'TIRRENO SEV','tirreno':'TIRRENO SFV'};
+  let famMatch = null;
+  for (const [key, val] of Object.entries(families)) { if (t.includes(key)) { famMatch = val; break; } }
+  if (!foundLitri) {
+    const litriRegex = /(\d{1,3})\s*(litri|litro|l)?/g;
+    let m;
+    while ((m = litriRegex.exec(t)) !== null) { const n = parseInt(m[1]); if ([10,15,30,50,80,100].includes(n)) { foundLitri = n; break; } }
+    for (const [w, v] of Object.entries(NUMERI_IT)) { if (t.includes(w)) { const n = parseInt(v); if ([10,15,30,50,80,100].includes(n)) { foundLitri = n; break; } } }
+  }
+  const isOriz = /orizzontale|orizz/.test(t);
+  const isSx = /sinistra|esse iks| sx/.test(t);
+  const isSotto = /sottolavello|sotto lavello|sotto/.test(t);
+  if (famMatch && foundLitri) {
+    let candidates = LISTINO.filter(p => p.fam === famMatch && p.litri === foundLitri);
+    if (famMatch === 'JONIO' && isSotto) { const u = candidates.find(p => p.code.endsWith('U')); if (u) return { product: u }; }
+    if (famMatch === 'ADRIATICO' && isOriz) {
+      candidates = candidates.filter(p => p.code.startsWith('SHB'));
+      if (isSx) { const sx = candidates.find(p => p.code.includes('SX')); if (sx) return { product: sx }; }
+      const noSx = candidates.find(p => !p.code.includes('SX'));
+      if (noSx) return { product: noSx };
+    }
+    if (famMatch === 'TIRRENO SFH' && isSx) { const sx = candidates.find(p => p.code.includes('SX')); if (sx) return { product: sx }; }
+    if (candidates.length === 1) return { product: candidates[0] };
+    if (candidates.length > 1) {
+      const def = candidates.find(p => !p.code.includes('SX') && !p.code.endsWith('U'));
+      if (def) return { product: def };
+      return { product: candidates[0] };
+    }
+  }
+  return { product: null, transcript: t };
+}
+
+function startVoiceQuick() {
+  if (!voiceSupported) { showToast("Riconoscimento vocale non supportato", true); return; }
+  const btn = document.getElementById('voiceMain');
+  btn.classList.add('listening');
+  showToast("🎤 Parla ora...");
+  recognition.onresult = (event) => {
+    btn.classList.remove('listening');
+    let bestResult = null;
+    for (let i = 0; i < event.results[0].length; i++) {
+      const parsed = parseVoiceTranscript(event.results[0][i].transcript);
+      if (parsed.product) { bestResult = parsed; bestResult.heard = event.results[0][i].transcript; break; }
+    }
+    if (bestResult) {
+      showToast(`✓ ${bestResult.product.code}`);
+      openItemEditor(bestResult.product);
+    } else {
+      const heard = event.results[0][0].transcript;
+      showToast(`Non riconosciuto: "${heard}"`, true);
+      openModelPicker();
+      setTimeout(() => { const sb = document.getElementById('searchBox'); if (sb) { sb.value = heard; filterModels(); } }, 300);
+    }
+  };
+  recognition.onerror = (e) => {
+    btn.classList.remove('listening');
+    let msg = "Errore microfono";
+    if (e.error === 'not-allowed') msg = "Permesso microfono negato";
+    else if (e.error === 'no-speech') msg = "Nessun audio rilevato";
+    else if (e.error === 'network') msg = "Riconoscimento richiede internet";
+    showToast(msg, true);
+  };
+  recognition.onend = () => btn.classList.remove('listening');
+  try { recognition.start(); } catch(e) { btn.classList.remove('listening'); }
+}
+
+function startVoiceModal() {
+  if (!voiceSupported) { showToast("Riconoscimento vocale non supportato", true); return; }
+  const btn = document.getElementById('voiceModal');
+  if (btn) btn.classList.add('listening');
+  const status = document.getElementById('voiceStatus');
+  if (status) { status.textContent = "🎤 Sto ascoltando..."; status.className = "voice-status show"; }
+  recognition.onresult = (event) => {
+    if (btn) btn.classList.remove('listening');
+    const heard = event.results[0][0].transcript;
+    let bestResult = null;
+    for (let i = 0; i < event.results[0].length; i++) {
+      const parsed = parseVoiceTranscript(event.results[0][i].transcript);
+      if (parsed.product) { bestResult = parsed; break; }
+    }
+    if (bestResult) {
+      if (status) { status.textContent = `✓ "${heard}" → ${bestResult.product.code}`; status.className = "voice-status show success"; }
+      setTimeout(() => openItemEditor(bestResult.product), 600);
+    } else {
+      if (status) { status.textContent = `Non riconosciuto: "${heard}"`; status.className = "voice-status show error"; }
+      const sb = document.getElementById('searchBox');
+      if (sb) { sb.value = heard; filterModels(); }
+    }
+  };
+  recognition.onerror = (e) => {
+    if (btn) btn.classList.remove('listening');
+    if (status) { status.textContent = e.error === 'not-allowed' ? "Permesso negato" : "Errore: " + e.error; status.className = "voice-status show error"; }
+  };
+  recognition.onend = () => { if (btn) btn.classList.remove('listening'); };
+  try { recognition.start(); } catch(e) { if (btn) btn.classList.remove('listening'); }
+}
+
+function openModelPicker(editIdx = -1) {
+  editingItemIndex = editIdx;
+  const families = [...new Set(LISTINO.map(p => p.fam))];
+  const editing = editIdx >= 0 ? order.items[editIdx] : null;
+  let html = `<div class="modal-handle"></div>
+    <div class="modal-title">${editing ? 'Modifica articolo' : 'Scegli prodotto'}</div>
+    <div class="modal-search">
+      <input type="text" id="searchBox" placeholder="Cerca codice o modello..." oninput="filterModels()" autocomplete="off">
+      ${voiceSupported ? `<button class="voice-btn-modal" id="voiceModal" onclick="startVoiceModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>` : ''}
+    </div>
+    <div class="voice-status" id="voiceStatus"></div>
+    <div id="modelsContainer">`;
+  families.forEach(fam => {
+    html += `<div class="family-section" data-fam="${fam}"><div class="family-title">${fam}</div><div class="model-list">`;
+    LISTINO.filter(p => p.fam === fam).forEach(p => {
+      const sel = editing && editing.code === p.code ? 'selected' : '';
+      html += `<div class="model-card ${sel}" data-code="${p.code}" data-search="${(p.code+' '+p.desc+' '+p.fam).toLowerCase()}" onclick="selectModel('${p.code}')">
+        <span class="model-card-price">${fmtEur(p.prezzo)}</span>
+        <div class="model-card-name">${p.code} · ${p.litri}L</div>
+        <div class="model-card-desc">${p.desc} · ${p.kw}kW · gar. ${p.gar} anni · ${p.pedana} pz/pedana</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `</div>`;
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modelPicker").classList.add("active");
+}
+
+function filterModels() {
+  const q = document.getElementById("searchBox").value.toLowerCase().trim();
+  const families = document.querySelectorAll(".family-section");
+  if (!q) { document.querySelectorAll(".model-card").forEach(c => c.style.display = ""); families.forEach(f => f.style.display = ""); return; }
+  families.forEach(f => {
+    let anyVisible = false;
+    f.querySelectorAll(".model-card").forEach(c => {
+      const match = c.dataset.search.includes(q);
+      c.style.display = match ? "" : "none";
+      if (match) anyVisible = true;
+    });
+    f.style.display = anyVisible ? "" : "none";
+  });
+}
+
+function closeModelPicker() { document.getElementById("modelPicker").classList.remove("active"); }
+function selectModel(code) { const prod = LISTINO.find(p => p.code === code); if (prod) openItemEditor(prod); }
+document.getElementById("modelPicker").addEventListener("click", (e) => { if (e.target.id === "modelPicker") closeModelPicker(); });
+
+function openItemEditor(prod) {
+  if (!document.getElementById("modelPicker").classList.contains("active")) document.getElementById("modelPicker").classList.add("active");
+  const editing = editingItemIndex >= 0 ? order.items[editingItemIndex] : null;
+  const initSconti = editing ? editing.sconti : ['50', '', '', ''];
+  const initQta = editing ? editing.qta : 1;
+  const html = `<div class="modal-handle"></div>
+    <div class="modal-title">${prod.code} · ${prod.litri}L</div>
+    <div style="font-size:13px;color:var(--text-soft);margin-bottom:14px;margin-top:-10px;">${prod.desc}</div>
+    <div class="field"><label>Listino unitario</label>
+      <input type="text" value="${fmtEur(prod.prezzo)}" disabled style="background:#f5f7fa;font-family:'JetBrains Mono',monospace;font-weight:700;"></div>
+    <div class="field"><label>Sconti applicati (%) — primo obbligatorio</label>
+      <div class="discount-row">
+        <input type="number" id="sc1" placeholder="50" value="${initSconti[0]}" min="0" max="100" step="0.5" oninput="recalcEditor(${prod.prezzo})">
+        <input type="number" id="sc2" placeholder="—" value="${initSconti[1]}" min="0" max="100" step="0.5" oninput="recalcEditor(${prod.prezzo})">
+        <input type="number" id="sc3" placeholder="—" value="${initSconti[2]}" min="0" max="100" step="0.5" oninput="recalcEditor(${prod.prezzo})">
+        <input type="number" id="sc4" placeholder="—" value="${initSconti[3]}" min="0" max="100" step="0.5" oninput="recalcEditor(${prod.prezzo})">
+      </div>
+      <div style="font-size:11px;color:var(--text-soft);margin-top:6px;font-family:'JetBrains Mono',monospace;" id="catena">50 + 0 + 0 + 0</div>
+    </div>
+    <div class="field"><label>Quantità (pezzi)</label>
+      <input type="number" id="qta" value="${initQta}" min="1" step="1" oninput="recalcEditor(${prod.prezzo})">
+      <div style="font-size:11px;color:var(--text-soft);margin-top:6px;">1 pedana = ${prod.pedana} pz</div>
+    </div>
+    <div class="price-summary" style="margin-top:16px;">
+      <div class="price-row"><span class="label-soft">Listino unitario</span><span class="val">${fmtEur(prod.prezzo)}</span></div>
+      <div class="price-row"><span class="label-soft">Netto unitario</span><span class="val" id="netUnit" style="color:var(--success);">—</span></div>
+      <div class="price-row total"><span>Totale riga</span><span class="val" id="rigaTot">—</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:18px;">
+      <button class="preview-btn" style="background:var(--text-soft);" onclick="closeModelPicker()">Annulla</button>
+      <button class="preview-btn" style="background:var(--success);" onclick='saveItem(${JSON.stringify(prod)})'>${editing ? 'Aggiorna' : 'Aggiungi'}</button>
+    </div>`;
+  document.getElementById("modalContent").innerHTML = html;
+  recalcEditor(prod.prezzo);
+}
+
+function recalcEditor(prezzo) {
+  const sconti = ['sc1','sc2','sc3','sc4'].map(id => document.getElementById(id).value);
+  const qta = parseInt(document.getElementById("qta").value) || 0;
+  const netUnit = calcNetUnit(prezzo, sconti);
+  document.getElementById("netUnit").textContent = fmtEur(netUnit);
+  document.getElementById("rigaTot").textContent = fmtEur(netUnit * qta);
+  document.getElementById("catena").textContent = "Catena sconti: " + sconti.map(s => parseFloat(s)||0).join(' + ');
+}
+
+function saveItem(prod) {
+  const sconti = ['sc1','sc2','sc3','sc4'].map(id => document.getElementById(id).value);
+  const qta = parseInt(document.getElementById("qta").value) || 0;
+  if (!sconti[0] || parseFloat(sconti[0]) <= 0) { alert("Inserisci almeno il primo sconto (obbligatorio)"); return; }
+  if (qta < 1) { alert("Inserisci una quantità valida (min. 1)"); return; }
+  const item = { ...prod, sconti, qta, netUnit: calcNetUnit(prod.prezzo, sconti), totale: calcNetUnit(prod.prezzo, sconti) * qta };
+  if (editingItemIndex >= 0) order.items[editingItemIndex] = item;
+  else order.items.push(item);
+  editingItemIndex = -1;
+  closeModelPicker();
+  renderItems();
+  saveDraft();
+}
+
+function renderItems() {
+  const list = document.getElementById("itemList");
+  if (order.items.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📦</div>Nessun articolo. Tocca "Aggiungi articolo" o usa il microfono.</div>`;
+    document.getElementById("totaleSection").style.display = "none";
+    updateActionButtons();
+    return;
+  }
+  let html = '';
+  order.items.forEach((it, idx) => {
+    const catena = it.sconti.map(s => parseFloat(s)||0).filter(s => s > 0).join('+');
+    html += `<div class="item-card">
+      <button class="item-remove" onclick="removeItem(${idx})">✕</button>
+      <div class="item-head"><div>
+        <div class="item-title">${it.fam} ${it.litri}L</div>
+        <div class="item-code">${it.code} · ${it.desc}</div>
+      </div></div>
+      <div class="item-meta"><span>${it.qta} pz</span><span>sconti: ${catena}</span><span>${fmtEur(it.netUnit)}/pz</span></div>
+      <div class="item-price">
+        <button class="add-btn" style="padding:6px 14px;font-size:12px;width:auto;" onclick="openModelPicker(${idx})">Modifica</button>
+        <span class="item-net">${fmtEur(it.totale)}</span>
+      </div>
+    </div>`;
+  });
+  list.innerHTML = html;
+  const t = calcOrderTotals();
+  document.getElementById("totQta").textContent = t.qta + " pz";
+  document.getElementById("totImp").textContent = fmtEur(t.imp);
+  document.getElementById("totTrasporto").textContent = fmtEur(t.trasporto);
+  document.getElementById("trasportoLabel").textContent = (parseFloat(order.trasportoPct)||0) + "%";
+  document.getElementById("rowTrasporto").style.display = order.trasportoAttivo ? "flex" : "none";
+  document.getElementById("grandTotal").textContent = fmtEur(t.totale);
+  document.getElementById("totaleSection").style.display = "block";
+  updateActionButtons();
+}
+
+function removeItem(idx) {
+  if (confirm("Rimuovere questo articolo?")) { order.items.splice(idx, 1); renderItems(); saveDraft(); }
+}
+function updateActionButtons() {
+  const ready = order.items.length > 0 && order.cliente.trim().length > 0;
+  document.getElementById('btnReview').classList.toggle("disabled", !ready);
+}
+function toggleTrasporto() { order.trasportoAttivo = document.getElementById("trasportoAttivo").checked; renderItems(); saveDraft(); }
+
+['cliente','agente','agenteEmail','dataConsegna','note'].forEach(id => {
+  document.getElementById(id).addEventListener("input", e => { order[id] = e.target.value; updateActionButtons(); saveDraft(); });
+});
+document.getElementById('trasportoPct').addEventListener("input", e => { order.trasportoPct = e.target.value; saveDraft(); });
+
+function setDeposito(d, btn) {
+  order.deposito = d;
+  document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  saveDraft();
+}
+
+function saveDraft() { try { localStorage.setItem("smavit_draft", JSON.stringify(order)); } catch(e) {} }
+function loadDraft() {
+  try {
+    const d = localStorage.getItem("smavit_draft");
+    if (d) {
+      const parsed = JSON.parse(d);
+      order = { ...order, ...parsed };
+      ['cliente','agente','agenteEmail','dataConsegna','note'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = order[id] || "";
+      });
+      document.getElementById("trasportoAttivo").checked = order.trasportoAttivo !== false;
+      document.getElementById("trasportoPct").value = order.trasportoPct || 2;
+      document.querySelectorAll(".toggle-btn").forEach(b => b.classList.toggle("active", b.textContent === order.deposito));
+      renderItems();
+    }
+  } catch(e) {}
+}
+
+function resetOrder() {
+  if (order.items.length > 0 && !confirm("Cancellare l'ordine corrente?")) return;
+  order = { cliente:"", agente:"", agenteEmail:"", deposito:"Campania", dataConsegna:"", note:"", items:[], trasportoAttivo:true, trasportoPct:2 };
+  ['cliente','agente','agenteEmail','dataConsegna','note'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  document.getElementById("trasportoAttivo").checked = true;
+  document.getElementById("trasportoPct").value = 2;
+  document.querySelectorAll(".toggle-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+  renderItems(); saveDraft();
+  showToast("Nuovo ordine");
+}
+
+// ============================================================
+// PDF GENERATION (returns Blob)
+// ============================================================
+function buildPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, M = 15;
+  let y = 18;
+
+  doc.setFillColor(10, 61, 98);
+  doc.rect(0, 0, W, 30, "F");
+  doc.setTextColor(255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.text("ORDINE SMAVIT", M, 14);
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text("Rigel Enterprise S.r.l. · Via Montefiorino 4 · 05018 Orvieto (TR)", M, 20);
+  doc.text("Tel. +39 375 6320670 · info@rigel-enterprise.com · P.IVA 01620020550", M, 25);
+
+  y = 38;
+  doc.setTextColor(20);
+  if (!currentOrderNum) currentOrderNum = "ORD-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.floor(Math.random()*900+100);
+
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "bold"); doc.text("N° Ordine:", M, y);
+  doc.setFont("helvetica", "normal"); doc.text(currentOrderNum, M + 25, y);
+  doc.setFont("helvetica", "bold"); doc.text("Data:", W - M - 50, y);
+  doc.setFont("helvetica", "normal"); doc.text(new Date().toLocaleDateString("it-IT"), W - M - 38, y);
+  y += 6;
+  doc.setFont("helvetica", "bold"); doc.text("Cliente:", M, y);
+  doc.setFont("helvetica", "normal"); doc.text(order.cliente || "—", M + 25, y);
+  y += 6;
+  if (order.agente) {
+    doc.setFont("helvetica", "bold"); doc.text("Agente:", M, y);
+    doc.setFont("helvetica", "normal");
+    let agText = order.agente;
+    if (order.agenteEmail) agText += " (" + order.agenteEmail + ")";
+    doc.text(agText, M + 25, y);
+    y += 6;
+  }
+  doc.setFont("helvetica", "bold"); doc.text("Deposito:", M, y);
+  doc.setFont("helvetica", "normal"); doc.text(order.deposito, M + 25, y);
+  doc.setFont("helvetica", "bold"); doc.text("Consegna:", W - M - 50, y);
+  doc.setFont("helvetica", "normal"); doc.text(fmtDate(order.dataConsegna), W - M - 30, y);
+  y += 10;
+
+  doc.setFillColor(10, 61, 98);
+  doc.rect(M, y, W - 2*M, 8, "F");
+  doc.setTextColor(255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.text("CODICE", M + 2, y + 5.5);
+  doc.text("DESCRIZIONE", M + 24, y + 5.5);
+  doc.text("QTÀ", M + 88, y + 5.5);
+  doc.text("LISTINO", M + 100, y + 5.5);
+  doc.text("SCONTI", M + 122, y + 5.5);
+  doc.text("NETTO/PZ", M + 145, y + 5.5);
+  doc.text("TOTALE", M + 170, y + 5.5);
+  y += 8;
+  doc.setTextColor(20);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  order.items.forEach((it, i) => {
+    if (i % 2 === 0) { doc.setFillColor(245, 247, 250); doc.rect(M, y, W - 2*M, 8, "F"); }
+    const catena = it.sconti.map(s => parseFloat(s)||0).filter(s => s > 0).join('+');
+    doc.text(it.code, M + 2, y + 5.5);
+    doc.text((it.fam + " " + it.litri + "L").substring(0, 28), M + 24, y + 5.5);
+    doc.text(String(it.qta), M + 88, y + 5.5);
+    doc.text(it.prezzo.toFixed(2) + "€", M + 100, y + 5.5);
+    doc.text(catena, M + 122, y + 5.5);
+    doc.text(it.netUnit.toFixed(2) + "€", M + 145, y + 5.5);
+    doc.setFont("helvetica", "bold");
+    doc.text(it.totale.toFixed(2) + "€", M + 170, y + 5.5);
+    doc.setFont("helvetica", "normal");
+    y += 8;
+    if (y > 250) { doc.addPage(); y = 20; }
+  });
+
+  const tot = calcOrderTotals();
+  y += 4;
+  doc.setDrawColor(10, 61, 98);
+  doc.setLineWidth(0.5);
+  doc.line(M, y, W - M, y);
+  y += 6;
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal"); doc.text("Totale pezzi:", W - M - 90, y);
+  doc.setFont("helvetica", "bold"); doc.text(String(tot.qta), W - M - 60, y);
+  y += 6;
+  doc.setFont("helvetica", "normal"); doc.text("Imponibile articoli:", W - M - 90, y);
+  doc.setFont("helvetica", "bold"); doc.text("€ " + tot.imp.toFixed(2).replace(".", ","), W - M - 3, y, { align: "right" });
+  y += 6;
+  if (order.trasportoAttivo) {
+    doc.setFont("helvetica", "normal"); doc.text(`Trasporto (${order.trasportoPct}%):`, W - M - 90, y);
+    doc.setFont("helvetica", "bold"); doc.text("€ " + tot.trasporto.toFixed(2).replace(".", ","), W - M - 3, y, { align: "right" });
+    y += 6;
+  }
+  doc.setFillColor(10, 61, 98);
+  doc.rect(W - M - 90, y - 4, 90, 11, "F");
+  doc.setTextColor(255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("TOTALE NETTO:", W - M - 87, y + 3);
+  doc.text("€ " + tot.totale.toFixed(2).replace(".", ","), W - M - 3, y + 3, { align: "right" });
+  y += 14;
+  doc.setTextColor(20);
+
+  if (order.note) {
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold"); doc.text("Note:", M, y);
+    y += 5;
+    doc.setFont("helvetica", "normal");
+    const noteLines = doc.splitTextToSize(order.note, W - 2*M);
+    doc.text(noteLines, M, y);
+  }
+
+  doc.setFontSize(7);
+  doc.setTextColor(100);
+  doc.text("Condizioni: Ordine minimo 1 pedana · Trasporto 2% (Isole escluse) · Listino 2026", M, 285);
+
+  return doc;
+}
+
+// ============================================================
+// PREVIEW
+// ============================================================
+function isMobileDevice() {
+  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+}
+
+function openPreview() {
+  if (order.items.length === 0 || !order.cliente.trim()) {
+    showToast("Compila cliente e aggiungi almeno un articolo", true);
+    return;
+  }
+  document.getElementById("previewOverlay").classList.add("active");
+  document.getElementById("previewLoading").style.display = "flex";
+  document.getElementById("previewFrame").style.display = "none";
+
+  // Generate PDF
+  setTimeout(() => {
+    try {
+      currentOrderNum = ""; // force regen
+      const doc = buildPDF();
+      currentPdfBlob = doc.output("blob");
+      currentPdfFilename = `Ordine_${(order.cliente || 'cliente').replace(/[^a-z0-9]/gi, '_')}_${currentOrderNum}.pdf`;
+
+      const wrap = document.querySelector(".preview-iframe-wrap");
+
+      // Mobile: iframe non sempre supporta inline PDF — uso un blob URL e mostro fallback se serve
+      if (isMobileDevice()) {
+        // Su mobile rimpiazzo l'iframe con un fallback grafico (anteprima testuale del riepilogo)
+        const tot = calcOrderTotals();
+        let summary = `<div class="mobile-pdf-fallback">
+          <div class="icon-big">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <div style="font-size:18px;font-weight:700;">PDF pronto</div>
+          <div style="font-size:13px;opacity:0.85;line-height:1.6;max-width:320px;">
+            <strong>${order.cliente}</strong><br>
+            ${order.items.length} articoli · ${tot.qta} pezzi<br>
+            Deposito: ${order.deposito}<br>
+            Consegna: ${fmtDate(order.dataConsegna)}<br>
+            <div style="margin-top:12px;font-size:22px;font-weight:800;color:var(--accent);">${fmtEur(tot.totale)}</div>
+          </div>
+          <div style="font-size:12px;opacity:0.7;margin-top:8px;">Tocca un'azione qui sotto</div>
+        </div>`;
+        document.getElementById("previewLoading").style.display = "none";
+        let fallback = document.getElementById("mobileFallback");
+        if (!fallback) {
+          fallback = document.createElement("div");
+          fallback.id = "mobileFallback";
+          fallback.style.cssText = "position:absolute;inset:0;";
+          wrap.appendChild(fallback);
+        }
+        fallback.innerHTML = summary;
+        fallback.style.display = "block";
+      } else {
+        // Desktop: mostra l'iframe
+        const url = URL.createObjectURL(currentPdfBlob);
+        const frame = document.getElementById("previewFrame");
+        frame.src = url;
+        frame.onload = () => {
+          document.getElementById("previewLoading").style.display = "none";
+          frame.style.display = "block";
+        };
+      }
+    } catch(e) {
+      console.error(e);
+      showToast("Errore generazione PDF", true);
+      closePreview();
+    }
+  }, 200);
+}
+
+function closePreview() {
+  document.getElementById("previewOverlay").classList.remove("active");
+  const frame = document.getElementById("previewFrame");
+  if (frame.src) { URL.revokeObjectURL(frame.src); frame.src = ""; }
+  const fallback = document.getElementById("mobileFallback");
+  if (fallback) fallback.style.display = "none";
+}
+
+// ============================================================
+// SEND ACTIONS
+// ============================================================
+function downloadPDF() {
+  if (!currentPdfBlob) return;
+  const url = URL.createObjectURL(currentPdfBlob);
+  const a = document.createElement("a");
+  a.href = url; a.download = currentPdfFilename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("PDF scaricato");
+}
+
+function buildEmailBody() {
+  const tot = calcOrderTotals();
+  let body = `Buongiorno Gabriele,\n\ntrasmetto il seguente ordine Smavit:\n\n— DATI ORDINE —\nN° Ordine: ${currentOrderNum}\nCliente: ${order.cliente}\n`;
+  if (order.agente) body += `Agente: ${order.agente}${order.agenteEmail ? ' (' + order.agenteEmail + ')' : ''}\n`;
+  body += `Deposito di prelievo: ${order.deposito}\nData consegna desiderata: ${fmtDate(order.dataConsegna)}\n\n— ARTICOLI —\n`;
+  order.items.forEach(it => {
+    const catena = it.sconti.map(s => parseFloat(s)||0).filter(s => s > 0).join('+');
+    body += `\n• ${it.code} — ${it.fam} ${it.litri}L\n  Quantità: ${it.qta} pz\n  Listino: ${fmtEur(it.prezzo)}/pz\n  Sconti: ${catena}%\n  Netto unitario: ${fmtEur(it.netUnit)}\n  Totale riga: ${fmtEur(it.totale)}\n`;
+  });
+  body += `\n— RIEPILOGO —\nTotale pezzi: ${tot.qta}\nImponibile: ${fmtEur(tot.imp)}`;
+  if (order.trasportoAttivo) body += `\nTrasporto (${order.trasportoPct}%): ${fmtEur(tot.trasporto)}`;
+  body += `\nTOTALE NETTO ORDINE: ${fmtEur(tot.totale)}\n${order.note ? `\nNote: ${order.note}\n` : ''}\nIn allegato il PDF dell'ordine.\n\nCordiali saluti,\n${order.agente || 'Rigel Enterprise S.r.l.'}${order.agenteEmail ? '\n' + order.agenteEmail : ''}\n\n—\nRigel Enterprise S.r.l.\nVia Montefiorino, 4 — 05018 Orvieto (TR)\nTel. +39 375 6320670 — info@rigel-enterprise.com\nP.IVA 01620020550`;
+  return body;
+}
+
+async function sendEmail() {
+  if (!currentPdfBlob) { showToast("PDF non pronto", true); return; }
+  const tot = calcOrderTotals();
+  const subject = `Ordine Smavit · ${order.cliente} · ${fmtEur(tot.totale)}`;
+  const body = buildEmailBody();
+  const to = DESTINATARIO_FISSO;
+
+  // Try Web Share API with file (best for mobile)
+  if (navigator.canShare && currentPdfBlob) {
+    try {
+      const file = new File([currentPdfBlob], currentPdfFilename, { type: "application/pdf" });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: subject,
+          text: `A: ${to}\n\n${body}`
+        });
+        showToast("Condivisione aperta");
+        return;
+      }
+    } catch(e) {
+      if (e.name === 'AbortError') return; // user cancelled
+      console.log("Share API failed, fallback", e);
+    }
+  }
+
+  // Fallback: download PDF + open mailto
+  downloadPDF();
+  setTimeout(() => {
+    let from = order.agenteEmail ? `&from=${encodeURIComponent(order.agenteEmail)}` : '';
+    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+    showToast("PDF scaricato — allegalo manualmente all'email");
+  }, 800);
+}
+
+async function sendWhatsApp() {
+  if (!currentPdfBlob) { showToast("PDF non pronto", true); return; }
+  const tot = calcOrderTotals();
+  let msg = `*ORDINE SMAVIT*\n_Rigel Enterprise S.r.l._\n\n📋 *Cliente:* ${order.cliente}\n`;
+  if (order.agente) msg += `👤 *Agente:* ${order.agente}\n`;
+  msg += `🏭 *Deposito:* ${order.deposito}\n📅 *Consegna:* ${fmtDate(order.dataConsegna)}\n\n*ARTICOLI:*\n`;
+  order.items.forEach(it => {
+    const catena = it.sconti.map(s => parseFloat(s)||0).filter(s => s > 0).join('+');
+    msg += `\n▪ *${it.code}* — ${it.fam} ${it.litri}L\n  Qtà: ${it.qta} pz · sconti ${catena}%\n  ${fmtEur(it.netUnit)}/pz → *${fmtEur(it.totale)}*\n`;
+  });
+  msg += `\n━━━━━━━━━━━━━━\n📦 Pezzi: *${tot.qta}*\nImponibile: ${fmtEur(tot.imp)}\n`;
+  if (order.trasportoAttivo) msg += `Trasporto ${order.trasportoPct}%: ${fmtEur(tot.trasporto)}\n`;
+  msg += `💰 *TOTALE: ${fmtEur(tot.totale)}*`;
+  if (order.note) msg += `\n\n📝 _${order.note}_`;
+
+  // Try Web Share API with file
+  if (navigator.canShare && currentPdfBlob) {
+    try {
+      const file = new File([currentPdfBlob], currentPdfFilename, { type: "application/pdf" });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: msg });
+        showToast("Condivisione aperta");
+        return;
+      }
+    } catch(e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  // Fallback: open WhatsApp web with text only + download PDF
+  downloadPDF();
+  setTimeout(() => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    showToast("PDF scaricato — allegalo su WhatsApp");
+  }, 800);
+}
+
+loadDraft();
+renderItems();
+
+if (!voiceSupported) {
+  const vb = document.getElementById('voiceMain');
+  if (vb) vb.style.display = 'none';
+  const hint = document.querySelector('.voice-hint');
+  if (hint) hint.textContent = '⚠ Riconoscimento vocale non disponibile su questo browser';
+}
+</script>
+
+</body>
+</html>
